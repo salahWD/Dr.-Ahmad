@@ -2,13 +2,27 @@ export type Locale = "ar" | "en";
 type Translated<T> = Record<Locale, T>;
 
 export const practice = {
-  name: { ar: "د. أحمد بخاش", en: "Dr. Ahmad Bakhach" },
-  specialty: { ar: "العلاج الفيزيائي", en: "Physiotherapy" },
-  phone: process.env.PRACTICE_PHONE?.trim() || "+96176937274",
-  whatsapp: process.env.PRACTICE_WHATSAPP?.replace(/\D/g, "") || "96176937274",
+  /** Full professional name, used in page titles, messages and structured data. */
+  name: { ar: "المعالج الفيزيائي أحمد بخاش", en: "PT. Ahmad Bakhach" },
+  /** Name beside the logo, with `specialty` underneath. */
+  brand: { ar: "أحمد بخاش", en: "PT. Ahmad Bakhach" },
+  person: { ar: "أحمد بخاش", en: "Ahmad Bakhach" },
+  specialty: { ar: "معالج فيزيائي", en: "Physiotherapist" },
+  city: { ar: "طرابلس، لبنان", en: "Tripoli, Lebanon" },
+  phone: process.env.PRACTICE_PHONE?.trim() || "+96176494836",
+  whatsapp: process.env.PRACTICE_WHATSAPP?.replace(/\D/g, "") || "96176494836",
   siteUrl: process.env.SITE_URL?.trim(),
   approved: process.env.SITE_INDEXABLE === "true",
 };
+
+/** Lebanese numbers as written locally, e.g. +96176494836 → "76 494 836". */
+export function displayPhone(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  const local = digits.startsWith("961") ? digits.slice(3) : digits;
+  if (local.length === 8) return `${local.slice(0, 2)} ${local.slice(2, 5)} ${local.slice(5)}`;
+  if (local.length === 7) return `${local.slice(0, 1)} ${local.slice(1, 4)} ${local.slice(4)}`;
+  return phone;
+}
 
 type ServiceDetail = {
   title: string;
@@ -117,31 +131,71 @@ export const conditions = [
   },
 ] satisfies { slug: string; copy: Translated<ServiceDetail> }[];
 
+/** Services seeded into a new database. The live list is edited in the dashboard. */
 export const treatments = [
   {
     slug: "physiotherapy",
+    icon: "activity",
     en: [
       "Physiotherapy session",
-      "A one-to-one visit to discuss pain, assess movement and plan the next steps.",
+      "A one-to-one session at the clinic in Tripoli, at home or at Majd Riadi Gym: a full assessment, hands-on treatment and an exercise plan.",
     ],
     ar: [
       "جلسة علاج فيزيائي",
-      "جلسة فردية لمناقشة الألم وتقييم الحركة والاتفاق على الخطوة التالية.",
+      "جلسة فردية في العيادة في طرابلس أو في المنزل أو في نادي مجد الرياضي: تقييم شامل وعلاج يدوي وبرنامج تمارين.",
+    ],
+  },
+  {
+    slug: "sports-injury-rehabilitation",
+    icon: "dumbbell",
+    en: [
+      "Sports injury rehabilitation",
+      "Sport-specific conditioning, injury prevention and a staged return to play.",
+    ],
+    ar: [
+      "تأهيل الإصابات الرياضية",
+      "تمارين خاصة برياضتك، ووقاية من الإصابات، وعودة متدرّجة إلى اللعب.",
+    ],
+  },
+  {
+    slug: "fracture-surgery-rehabilitation",
+    icon: "bone",
+    en: [
+      "Rehabilitation after fractures and surgery",
+      "From the first phase of recovery back to everyday activity, following your surgeon’s instructions.",
+    ],
+    ar: [
+      "التأهيل بعد الكسور والجراحة",
+      "من المرحلة الأولى للتعافي حتى العودة إلى نشاطك اليومي، مع مراعاة تعليمات الجرّاح.",
+    ],
+  },
+  {
+    slug: "neurological-rehabilitation",
+    icon: "brain",
+    en: [
+      "Neurological rehabilitation",
+      "Rehabilitation for brain injuries and neurological conditions, built around daily tasks.",
+    ],
+    ar: [
+      "التأهيل العصبي",
+      "تأهيل إصابات الدماغ والحالات العصبية بما يساعدك على أداء مهامك اليومية.",
     ],
   },
   {
     slug: "dry-needling",
+    icon: "syringe",
     en: [
       "Dry needling",
-      "Discuss dry needling with Dr. Ahmad and whether it fits your care plan.",
+      "Ask Ahmad whether dry needling suits your condition and care plan.",
     ],
     ar: [
       "العلاج بالإبر الجافة",
-      "ناقش مع د. أحمد العلاج بالإبر الجافة ومدى ملاءمته لخطة رعايتك.",
+      "ناقش مع المعالج أحمد العلاج بالإبر الجافة ومدى ملاءمته لخطة علاجك.",
     ],
   },
   {
     slug: "hijama",
+    icon: "droplet",
     en: [
       "Hijama",
       "Ask about wet cupping, what a visit involves and what to consider beforehand.",
@@ -151,31 +205,158 @@ export const treatments = [
       "تعرّف إلى الحجامة الرطبة وما تتضمنه الزيارة وما ينبغي مناقشته قبلها.",
     ],
   },
-  {
-    slug: "rehabilitation",
-    en: [
-      "Rehabilitation sessions",
-      "Work toward the everyday movements or sporting activities that matter to you.",
-    ],
-    ar: [
-      "جلسات إعادة التأهيل",
-      "اعمل على استعادة الحركات اليومية أو الأنشطة الرياضية التي تهمّك.",
-    ],
-  },
 ];
 
-export const institutions = [
-  { en: "Bluehaven University", ar: "جامعة بلوهيفن" },
-  { en: "Bayview Medical Centre", ar: "مركز بايفيو الطبي" },
-  { en: "Northshore Institute", ar: "معهد نورثشور" },
-  { en: "Cedarline Health Sciences", ar: "سيدرلاين للعلوم الصحية" },
-];
+/** Education and courses from Ahmad's CV, plus the FIFA diploma. */
+export const credentials = [
+  {
+    icon: "graduation",
+    issuer: { en: "Antonine University", ar: "الجامعة الأنطونية" },
+    detail: { en: "Diploma in Physiotherapy · 2022–2026", ar: "دبلوم في العلاج الفيزيائي · ٢٠٢٢–٢٠٢٦" },
+  },
+  {
+    icon: "trophy",
+    issuer: { en: "FIFA", ar: "FIFA" },
+    detail: { en: "Diploma in Football Medicine", ar: "دبلوم في طب كرة القدم" },
+  },
+  {
+    icon: "award",
+    issuer: { en: "Performex", ar: "Performex" },
+    detail: { en: "Advanced Post-Rehab course · 2025", ar: "دورة التأهيل المتقدّم بعد الإصابة · ٢٠٢٥" },
+  },
+  {
+    icon: "book",
+    issuer: { en: "R2P", ar: "R2P" },
+    detail: {
+      en: "Shoulder pain · Lower-body muscle and tendon injuries",
+      ar: "آلام الكتف · إصابات عضلات وأوتار الطرف السفلي",
+    },
+  },
+] as const;
 
 export const stats = [
-  { value: "126", en: "Sessions", ar: "جلسة" },
-  { value: "+12", en: "Happy clients", ar: "عميلاً سعيداً" },
-  { value: "9", en: "Certifications", ar: "شهادات" },
-  { value: "2", en: "Years of experience", ar: "سنتان من الخبرة" },
+  { value: "+30", en: "Private patients", ar: "مريضاً في الجلسات الخاصة" },
+  { value: "6", en: "Clinical internships", ar: "تدريبات سريرية" },
+  { value: "5", en: "Hospitals and centres", ar: "مستشفيات ومراكز" },
+  { value: "4", en: "Specialist courses", ar: "دورات تخصصية" },
+];
+
+type Role = { place: string; role: string; points: string[] };
+
+/** Clinical training and work, newest first, from Ahmad's CV. */
+export const experience: Translated<Role>[] = [
+  {
+    en: {
+      place: "Majd Riadi Gym, Tripoli",
+      role: "Physiotherapist for athletes",
+      points: [
+        "Sport-specific conditioning, injury prevention and return-to-play protocols with athletes.",
+        "Movement screens for gym members to spot biomechanical problems and lower the risk of injury in high-intensity training.",
+      ],
+    },
+    ar: {
+      place: "نادي مجد الرياضي، طرابلس",
+      role: "معالج فيزيائي للرياضيين",
+      points: [
+        "برامج تأهيل بدني خاصة بكل رياضة، والوقاية من الإصابات، وبروتوكولات العودة إلى اللعب مع الرياضيين.",
+        "فحص الحركة لأعضاء النادي لاكتشاف الخلل في الميكانيكا الحيوية والحدّ من خطر الإصابة في التمارين عالية الشدّة.",
+      ],
+    },
+  },
+  {
+    en: {
+      place: "Private sessions",
+      role: "Clinic and home visits",
+      points: [
+        "Independently managed more than 30 private patients with tailored, home-based physiotherapy and rehabilitation programmes.",
+      ],
+    },
+    ar: {
+      place: "الجلسات الخاصة",
+      role: "في العيادة وفي المنزل",
+      points: [
+        "متابعة أكثر من ٣٠ مريضاً بشكل مستقل، مع برامج علاج فيزيائي وتأهيل منزلية مصمّمة لكل حالة.",
+      ],
+    },
+  },
+  {
+    en: {
+      place: "Islamic Hospital",
+      role: "Internship 6",
+      points: [
+        "Sports and post-traumatic rehabilitation.",
+        "Full patient assessments and rehabilitation protocols.",
+      ],
+    },
+    ar: {
+      place: "المستشفى الإسلامي",
+      role: "التدريب السادس",
+      points: [
+        "التأهيل الرياضي والتأهيل بعد الإصابات.",
+        "تقييم شامل للمرضى ووضع بروتوكولات التأهيل.",
+      ],
+    },
+  },
+  {
+    en: {
+      place: "Khair Ummah Association",
+      role: "Internship 5",
+      points: ["Physiotherapy for neurological conditions and brain injuries."],
+    },
+    ar: {
+      place: "جمعية خير أمّة",
+      role: "التدريب الخامس",
+      points: ["علاج فيزيائي للحالات العصبية وإصابات الدماغ."],
+    },
+  },
+  {
+    en: {
+      place: "Al-Nini Hospital",
+      role: "Internship 4",
+      points: [
+        "Fractures and sports injuries under specialist supervision, from the start of the rehabilitation phase, with hands-on use of rehabilitation equipment.",
+      ],
+    },
+    ar: {
+      place: "مستشفى النيني",
+      role: "التدريب الرابع",
+      points: [
+        "الكسور والإصابات الرياضية تحت إشراف أخصائيين، من بداية مرحلة التأهيل، مع التدرّب على أجهزة تأهيل متنوّعة.",
+      ],
+    },
+  },
+  {
+    en: {
+      place: "Al-Zahraa Hospital",
+      role: "Internship 3",
+      points: ["Physiotherapy for more than 10 patients with a range of conditions."],
+    },
+    ar: {
+      place: "مستشفى الزهراء",
+      role: "التدريب الثالث",
+      points: ["علاج فيزيائي لأكثر من ١٠ مرضى بحالات مختلفة."],
+    },
+  },
+  {
+    en: {
+      place: "Al-Rahma Hospital",
+      role: "Student physiotherapist · Internships 1 and 2",
+      points: [
+        "A year in neurological rehabilitation under specialist supervision, helping design and guide patients’ exercise programmes.",
+        "Three to four months in sports injury rehabilitation.",
+        "Intensive-care training in cardiac and pulmonary rehabilitation and nursing care.",
+      ],
+    },
+    ar: {
+      place: "مستشفى الرحمة",
+      role: "معالج فيزيائي متدرّب · التدريب الأول والثاني",
+      points: [
+        "سنة في التأهيل العصبي تحت إشراف أخصائيين، مع المشاركة في تصميم برامج تمارين المرضى ومتابعتهم.",
+        "ثلاثة إلى أربعة أشهر في تأهيل الإصابات الرياضية.",
+        "تدريب في العناية المركّزة على تأهيل أمراض القلب والرئة والرعاية التمريضية.",
+      ],
+    },
+  },
 ];
 
 export const values = [
@@ -249,11 +430,11 @@ export const articles = [
       sections: [
         [
           "Describe a normal week",
-          "Tell Dr. Ahmad what you play, how often you train and which movements your sport involves. Describe a particular moment when the problem gets in the way.",
+          "Tell Ahmad what you play, how often you train and which movements your sport involves. Describe a particular moment when the problem gets in the way.",
         ],
         [
           "Bring a goal to the conversation",
-          "A goal might be joining a weekend game or getting through a training session comfortably. Ask how you and Dr. Ahmad will review your progress together.",
+          "A goal might be joining a weekend game or getting through a training session comfortably. Ask how you and Ahmad will review your progress together.",
         ],
       ],
     },
@@ -264,7 +445,7 @@ export const articles = [
       sections: [
         [
           "صف أسبوعك المعتاد",
-          "أخبر د. أحمد بالرياضة التي تمارسها وعدد التدريبات والحركات المطلوبة فيها. صف موقفاً محدداً تعيقك فيه المشكلة.",
+          "أخبر المعالج أحمد بالرياضة التي تمارسها وعدد التدريبات والحركات المطلوبة فيها. صف موقفاً محدداً تعيقك فيه المشكلة.",
         ],
         [
           "حدّد هدفاً للنقاش",
@@ -283,7 +464,7 @@ export const articles = [
       sections: [
         [
           "Start with your location",
-          "Call or message the clinic with your area, availability and the reason for your visit. Ask Dr. Ahmad to confirm coverage, fees and a time before making arrangements.",
+          "Call or message the clinic with your area, availability and the reason for your visit. Ask Ahmad to confirm coverage, fees and a time before making arrangements.",
         ],
         [
           "Make arrival straightforward",
@@ -298,7 +479,7 @@ export const articles = [
       sections: [
         [
           "ابدأ بموقعك",
-          "أخبر العيادة بمنطقتك والأوقات التي تناسبك وسبب الزيارة. تأكّد مع د. أحمد من التغطية الجغرافية والرسوم والموعد.",
+          "أخبر العيادة بمنطقتك والأوقات التي تناسبك وسبب الزيارة. تأكّد مع المعالج أحمد من التغطية الجغرافية والرسوم والموعد.",
         ],
         [
           "سهّل الوصول",
@@ -311,11 +492,13 @@ export const articles = [
 
 export const content = {
   en: {
-    title: "Dr. Ahmad Bakhach | Physiotherapy in Lebanon",
+    title: "PT. Ahmad Bakhach | Physiotherapist in Tripoli, Lebanon",
     description:
-      "Sports physiotherapy, rehabilitation and home care with Dr. Ahmad Bakhach in Lebanon.",
+      "Sports injury, post-surgery and neurological rehabilitation with PT. Ahmad Bakhach in Tripoli, Lebanon, at the clinic, at home or at the gym. FIFA Diploma in Football Medicine.",
     home: "Home",
     about: "About me",
+    experience: "Experience",
+    experienceLead: "Where I’ve trained and worked.",
     values: "My values",
     services: "Services",
     articles: "Articles",
@@ -325,27 +508,19 @@ export const content = {
     menu: "Menu",
     heroLine: "The caring hands you deserve.",
     book: "Book a session",
-    specialty: "Physiotherapy in Lebanon",
-    certifications: "Certifications",
-    demoLogos: "Illustrative institution logos",
+    specialty: "Physiotherapist · Tripoli, Lebanon",
+    certifications: "Qualifications",
     hello: "Hi, I’m Ahmad Bakhach",
-    bio: "I’m a compassionate physiotherapist specializing in sports physiotherapy and athlete rehabilitation. I also provide home care for patients in Lebanon.",
+    bio: "I’m a physiotherapist in Tripoli, a graduate of Antonine University and holder of the FIFA Diploma in Football Medicine.",
+    bioMore:
+      "I work with athletes on conditioning, injury prevention and return to play, and with patients recovering from injuries, fractures, surgery and neurological conditions. You can see me at my clinic in Tripoli, at home or at Majd Riadi Gym.",
+    languages: "I speak Arabic, English and French.",
     approach: "How we work together",
     approachText:
-      "At our first session, we talk through your history and the activities you want to return to. We assess movement together and agree on a plan that fits your goals.",
-    numbers: "The practice in numbers",
+      "Every plan starts with a full assessment. I explain what I find in simple words, listen to your pain limits and goals, and build a rehabilitation protocol around them. When needed, I coordinate with your surgeon or doctor.",
+    numbers: "Experience in numbers",
     testimonials: "Client testimonials",
     sampleQuotes: "Illustrative patient stories",
-    quotes: [
-      [
-        "I came in wanting to get back to weekend football. It helped to have that specific goal at the centre of our conversation.",
-        "Sports rehabilitation",
-      ],
-      [
-        "Being able to discuss care at home made it easier for our family to plan the visit.",
-        "Home care",
-      ],
-    ],
     learn: "Learn more",
     featured: "Featured articles",
     allArticles: "See all articles",
@@ -358,20 +533,20 @@ export const content = {
       "To cancel or postpone a session, call or message the clinic with your appointment date and time. Ask the clinic to confirm the change and any notice period or fees that apply to your booking.",
     faqItems: [
       [
-        "What services does the clinic offer?",
-        "The clinic offers musculoskeletal and neurological rehabilitation, sports injury rehabilitation, pain and stress management, dry needling and wet cupping therapy in Lebanon.",
+        "What services do you offer?",
+        "Sports injury rehabilitation and return to play, rehabilitation after fractures and surgery, neurological rehabilitation, dry needling and hijama (wet cupping). Sessions take place at the clinic in Tripoli, at home or at Majd Riadi Gym.",
       ],
       [
-        "How can I schedule a physiotherapy appointment?",
-        "Pick a free time in the booking section and send your request. The clinic confirms it by phone or WhatsApp. You can also call the clinic:",
+        "How can I book a session?",
+        "Pick a free time in the booking section and send your request. Ahmad confirms it by phone or WhatsApp. You can also call:",
       ],
       [
         "Do you have a cancellation policy?",
         "Read our cancellation policy if you need to cancel or postpone an appointment.",
       ],
       [
-        "Are the physiotherapists at Ahmad Bakhach Physiotherapy Clinic licensed and experienced?",
-        "Dr. Ahmad has two years of experience, including sports rehabilitation and home care. Contact the clinic for his current licensing and certification details.",
+        "What are Ahmad’s qualifications?",
+        "Ahmad holds a diploma in physiotherapy from Antonine University and the FIFA Diploma in Football Medicine. He completed six clinical internships at Al-Rahma, Al-Zahraa, Al-Nini and the Islamic Hospital and at the Khair Ummah Association, as well as courses with Performex and R2P.",
       ],
       [
         "What can I expect during my first visit?",
@@ -385,10 +560,18 @@ export const content = {
         "How long is the session?",
         "Sessions last between 45 and 75 minutes, depending on your needs.",
       ],
+      [
+        "Do you offer home visits?",
+        "Yes. Send your area and a few times that suit you on WhatsApp, and Ahmad will confirm a home session.",
+      ],
+      [
+        "Do you work with athletes?",
+        "Yes. Ahmad holds the FIFA Diploma in Football Medicine and works with athletes at Majd Riadi Gym in Tripoli on conditioning, injury prevention and return to play.",
+      ],
     ],
-    demo: "Demo photography, institution logos and testimonials.",
+    demo: "Photos on this site are illustrative.",
     portrait: "Illustrative portrait of a physiotherapist",
-    message: "Hello Dr. Ahmad, I’d like to book a session.",
+    message: "Hello, I’d like to book a physiotherapy session.",
     firstVisit: "Your first visit",
     conditions: "Related concerns",
     assessment: "Your assessment",
@@ -424,7 +607,7 @@ export const content = {
     fieldPhone: "Phone or WhatsApp number",
     fieldService: "Service",
     anyService: "Not sure yet",
-    fieldNote: "Anything Dr. Ahmad should know? (optional)",
+    fieldNote: "Anything Ahmad should know? (optional)",
     change: "Change",
     privacy: "Your details are only used to arrange your appointment.",
     submit: "Request this time",
@@ -448,11 +631,13 @@ export const content = {
     },
   },
   ar: {
-    title: "د. أحمد بخاش | العلاج الفيزيائي في لبنان",
+    title: "المعالج الفيزيائي أحمد بخاش | علاج فيزيائي في طرابلس، لبنان",
     description:
-      "علاج فيزيائي رياضي وإعادة تأهيل ورعاية منزلية مع د. أحمد بخاش في لبنان.",
+      "تأهيل الإصابات الرياضية، والتأهيل بعد الجراحة، والتأهيل العصبي مع المعالج الفيزيائي أحمد بخاش في طرابلس، لبنان، في العيادة أو في المنزل أو في النادي الرياضي. حاصل على دبلوم FIFA في طب كرة القدم.",
     home: "الرئيسية",
     about: "نبذة عنّي",
+    experience: "الخبرة",
+    experienceLead: "أين تدرّبت وعملت.",
     values: "قيمي",
     services: "الخدمات",
     articles: "المقالات",
@@ -462,27 +647,19 @@ export const content = {
     menu: "القائمة",
     heroLine: "أيدٍ ترعاك كما تستحقّ.",
     book: "احجز جلسة",
-    specialty: "العلاج الفيزيائي في لبنان",
-    certifications: "الشهادات",
-    demoLogos: "شعارات مؤسسات توضيحية",
+    specialty: "المعالج الفيزيائي · طرابلس، لبنان",
+    certifications: "المؤهلات والشهادات",
     hello: "مرحباً، أنا أحمد بخاش",
-    bio: "أنا معالج فيزيائي أختصّ بالعلاج الفيزيائي الرياضي وإعادة تأهيل الرياضيين. أحرص على رعاية كلّ مريض باهتمام، وأقدّم أيضاً جلسات علاج فيزيائي منزلية للمرضى في لبنان.",
+    bio: "أنا معالج فيزيائي في طرابلس، متخرّج من الجامعة الأنطونية وحاصل على دبلوم FIFA في طب كرة القدم.",
+    bioMore:
+      "أعمل مع الرياضيين على التأهيل البدني والوقاية من الإصابات والعودة إلى اللعب، ومع المرضى بعد الإصابات والكسور والعمليات الجراحية وفي الحالات العصبية. أستقبلك في عيادتي في طرابلس، أو في منزلك، أو في نادي مجد الرياضي.",
+    languages: "أتحدّث العربية والإنكليزية والفرنسية.",
     approach: "كيف نعمل معاً؟",
     approachText:
-      "في الجلسة الأولى، نتحدّث عن تاريخك الصحي والأنشطة التي ترغب في استعادتها. نقيّم حركتك ونتّفق معاً على خطة تناسب أهدافك.",
-    numbers: "العيادة بالأرقام",
+      "تبدأ كل خطة بتقييم شامل. أشرح لك ما أجده بلغة بسيطة، وأراعي حدود ألمك وأهدافك، ثم أضع بروتوكول تأهيل يناسبك. وعند الحاجة، أتواصل مع جرّاحك أو طبيبك.",
+    numbers: "الخبرة بالأرقام",
     testimonials: "آراء المراجعين",
     sampleQuotes: "تجارب مرضى توضيحية",
-    quotes: [
-      [
-        "جئت لأنني أريد العودة إلى لعب كرة القدم في عطلة الأسبوع. ساعدني أن يكون هذا الهدف الواضح محور نقاشنا.",
-        "التأهيل الرياضي",
-      ],
-      [
-        "ساعدتنا إمكانية مناقشة الرعاية المنزلية على ترتيب الزيارة بما يناسب عائلتنا.",
-        "الرعاية المنزلية",
-      ],
-    ],
     learn: "اعرف المزيد",
     featured: "مقالات مختارة",
     allArticles: "عرض جميع المقالات",
@@ -495,20 +672,20 @@ export const content = {
       "لإلغاء جلسة أو تأجيلها، اتصل بالعيادة أو أرسل رسالة تتضمن تاريخ الموعد ووقته. اطلب تأكيد التغيير واستفسر عن مهلة الإشعار أو أي رسوم تخص حجزك.",
     faqItems: [
       [
-        "ما الخدمات التي تقدّمها العيادة؟",
-        "تقدّم العيادة في لبنان التأهيل العضلي الهيكلي والعصبي وتأهيل الإصابات الرياضية والتعامل مع الألم والتوتر، إضافة إلى العلاج بالإبر الجافة والحجامة الرطبة.",
+        "ما الخدمات التي تقدّمها؟",
+        "تأهيل الإصابات الرياضية والعودة إلى اللعب، والتأهيل بعد الكسور والجراحة، والتأهيل العصبي، والعلاج بالإبر الجافة، والحجامة الرطبة. تُقام الجلسات في العيادة في طرابلس، أو في المنزل، أو في نادي مجد الرياضي.",
       ],
       [
-        "كيف أحجز موعداً للعلاج الفيزيائي؟",
-        "اختر وقتاً متاحاً في قسم الحجز وأرسل طلبك، وتؤكّده العيادة عبر الهاتف أو واتساب. ويمكنك أيضاً الاتصال بالعيادة:",
+        "كيف أحجز جلسة؟",
+        "اختر وقتاً متاحاً في قسم الحجز وأرسل طلبك، ويؤكّده المعالج أحمد عبر الهاتف أو واتساب. ويمكنك أيضاً الاتصال على:",
       ],
       [
         "هل لديكم سياسة لإلغاء المواعيد؟",
         "يمكنك الاطّلاع على سياسة الإلغاء عند الحاجة إلى إلغاء موعدك أو تأجيله.",
       ],
       [
-        "هل يتمتع المعالجون في عيادة أحمد بخاش بالترخيص والخبرة؟",
-        "لدى د. أحمد سنتان من الخبرة، تشملان التأهيل الرياضي والرعاية المنزلية. تواصل مع العيادة للاطّلاع على تفاصيل الترخيص والشهادات الحالية.",
+        "ما هي مؤهلات المعالج أحمد؟",
+        "يحمل أحمد دبلوماً في العلاج الفيزيائي من الجامعة الأنطونية، ودبلوم FIFA في طب كرة القدم. أتمّ ستة تدريبات سريرية في مستشفيات الرحمة والزهراء والنيني والمستشفى الإسلامي وفي جمعية خير أمّة، إضافة إلى دورات مع Performex وR2P.",
       ],
       [
         "ماذا أتوقّع في الزيارة الأولى؟",
@@ -519,10 +696,18 @@ export const content = {
         "ارتدِ بنطالاً رياضياً مريحاً أو سروالاً قصيراً وقميصاً يتيح لك الحركة بحرية.",
       ],
       ["كم تستغرق الجلسة؟", "تستغرق الجلسة بين ٤٥ و٧٥ دقيقة حسب احتياجاتك."],
+      [
+        "هل تقدّم جلسات في المنزل؟",
+        "نعم. أرسل منطقتك وبعض الأوقات التي تناسبك عبر واتساب، ويؤكّد لك المعالج أحمد موعد الجلسة المنزلية.",
+      ],
+      [
+        "هل تعمل مع الرياضيين؟",
+        "نعم. يحمل أحمد دبلوم FIFA في طب كرة القدم، ويعمل مع الرياضيين في نادي مجد الرياضي في طرابلس على التأهيل البدني والوقاية من الإصابات والعودة إلى اللعب.",
+      ],
     ],
-    demo: "صور وشعارات مؤسسات وشهادات مراجعين توضيحية.",
+    demo: "الصور في هذا الموقع توضيحية.",
     portrait: "صورة توضيحية لمعالج فيزيائي",
-    message: "مرحباً د. أحمد، أودّ حجز جلسة.",
+    message: "مرحباً، أودّ حجز جلسة علاج فيزيائي.",
     firstVisit: "زيارتك الأولى",
     conditions: "حالات ذات صلة",
     assessment: "تقييم حالتك",
@@ -556,7 +741,7 @@ export const content = {
     fieldPhone: "رقم الهاتف أو واتساب",
     fieldService: "الخدمة",
     anyService: "لست متأكداً بعد",
-    fieldNote: "هل هناك ما تودّ أن يعرفه د. أحمد؟ (اختياري)",
+    fieldNote: "هل هناك ما تودّ أن يعرفه المعالج أحمد؟ (اختياري)",
     change: "تغيير",
     privacy: "نستخدم بياناتك لترتيب موعدك فقط.",
     submit: "اطلب هذا الموعد",

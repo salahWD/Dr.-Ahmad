@@ -1,21 +1,23 @@
 import type { ReactNode } from "react";
 import {
   ArrowUpRight,
+  Award,
+  BookOpen,
   CalendarDays,
-  Landmark,
-  LibraryBig,
-  Microscope,
+  GraduationCap,
   Phone,
   Plus,
   Quote,
-  ShieldPlus,
+  Trophy,
 } from "lucide-react";
 import type { Article, Case, Service, Testimonial } from "@/db/schema";
 import {
   bookingHref,
   conditions,
   content,
-  institutions,
+  credentials,
+  displayPhone,
+  experience,
   practice,
   stats,
   values,
@@ -29,13 +31,15 @@ import { FixedHeader, LanguageLink, MobileMenu } from "./landing-navigation";
 import { MotionMain } from "./page-motion";
 
 type Props = { locale: Locale };
+/** Cases only get a menu link once at least one is published. */
+type NavProps = Props & { hasCases: boolean };
 
 function Brand({ locale }: Props) {
   return (
     <a className="brand" href="#home">
       <img className="brand-mark" src="/mark.svg" width={48} height={48} alt="" />
       <span>
-        {practice.name[locale]}
+        {practice.brand[locale]}
         <small>{practice.specialty[locale]}</small>
       </span>
     </a>
@@ -60,17 +64,18 @@ function PageLink({ to, children }: { to: string; children: ReactNode }) {
   );
 }
 
-function Header({ locale }: Props) {
+function Header({ locale, hasCases }: NavProps) {
   const c = content[locale];
   const other = locale === "ar" ? "en" : "ar";
-  const nav = [
+  const links: [string, string][] = [
     ["about-me", c.about],
-    ["values", c.values],
+    ["experience", c.experience],
     ["services", c.services],
     ["cases", c.cases],
     ["articles", c.articles],
     ["faq", c.faq],
-  ].map(([to, label]) => (
+  ];
+  const nav = links.filter(([to]) => hasCases || to !== "cases").map(([to, label]) => (
     <a key={to} href={`#${to}`}>
       {label}
     </a>
@@ -98,8 +103,7 @@ function Header({ locale }: Props) {
 }
 
 function PhoneLink({ locale }: Props) {
-  const display =
-    practice.phone === "+96176937274" ? "76 937 274" : practice.phone;
+  const display = displayPhone(practice.phone);
   return (
     <a
       className="phone-link"
@@ -134,7 +138,7 @@ function FloatingWhatsApp({ locale }: Props) {
   );
 }
 
-function Footer({ locale }: Props) {
+function Footer({ locale, hasCases }: NavProps) {
   const c = content[locale];
   return (
     <footer>
@@ -142,9 +146,10 @@ function Footer({ locale }: Props) {
         <Brand locale={locale} />
         <nav aria-label={c.menu}>
           <a href="#about-me">{c.about}</a>
+          <a href="#experience">{c.experience}</a>
           <a href="#values">{c.values}</a>
           <a href="#services">{c.services}</a>
-          <a href="#cases">{c.cases}</a>
+          {hasCases && <a href="#cases">{c.cases}</a>}
           <a href="#articles">{c.articles}</a>
           <a href="#cancellation-policy">{c.policy}</a>
         </nav>
@@ -158,7 +163,7 @@ function Footer({ locale }: Props) {
   );
 }
 
-const institutionIcons = [Landmark, ShieldPlus, LibraryBig, Microscope];
+const credentialIcons = { graduation: GraduationCap, trophy: Trophy, award: Award, book: BookOpen };
 function Certifications({ locale }: Props) {
   const c = content[locale];
   return (
@@ -166,15 +171,51 @@ function Certifications({ locale }: Props) {
       <div className="wrap cert-row">
         <div data-reveal>
           <h2 id="cert-heading">{c.certifications}</h2>
-          <small>{c.demoLogos}</small>
         </div>
         <ul>
-          {institutions.map((school, i) => {
-            const Icon = institutionIcons[i];
+          {credentials.map((item) => {
+            const Icon = credentialIcons[item.icon];
             return (
-              <li key={school.en} data-reveal>
+              <li key={item.issuer.en + item.detail.en} data-reveal>
                 <Icon size={33} strokeWidth={1.5} aria-hidden="true" />
-                <span>{school[locale]}</span>
+                <span>
+                  {item.issuer[locale]}
+                  <small>{item.detail[locale]}</small>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Experience({ locale }: Props) {
+  const c = content[locale];
+  return (
+    <section id="experience" className="block experience" aria-labelledby="experience-heading">
+      <div className="wrap">
+        <h2 id="experience-heading" data-reveal>
+          {c.experience}
+        </h2>
+        <p className="lead" data-reveal>
+          {c.experienceLead}
+        </p>
+        <ul className="values-list experience-list">
+          {experience.map((item) => {
+            const role = item[locale];
+            return (
+              <li key={item.en.place} data-reveal>
+                <div>
+                  <h3>{role.place}</h3>
+                  <small>{role.role}</small>
+                </div>
+                <ul>
+                  {role.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
               </li>
             );
           })}
@@ -474,9 +515,10 @@ async function Booking({ locale, services }: Props & { services: Service[] }) {
   );
 }
 
-async function Home({ locale }: Props) {
+type SiteContent = Awaited<ReturnType<typeof getSiteContent>>;
+
+function Home({ locale, site }: Props & { site: SiteContent }) {
   const c = content[locale];
-  const site = await getSiteContent();
   return (
     <>
       <section className="hero" id="home">
@@ -487,7 +529,7 @@ async function Home({ locale }: Props) {
               {c.specialty}
             </p>
             <h1>
-              <span data-hero>{locale === "en" ? "Dr. Ahmad" : "د. أحمد"}</span>{" "}
+              <span data-hero>{locale === "en" ? "PT. Ahmad" : "أحمد"}</span>{" "}
               <span data-hero>{locale === "en" ? "Bakhach" : "بخاش"}</span>
             </h1>
             <p className="tagline" data-hero data-hero-tail>
@@ -514,7 +556,11 @@ async function Home({ locale }: Props) {
             <p className="lead" data-reveal>
               {c.bio}
             </p>
-            <PageLink to="#approach">{c.about}</PageLink>
+            <p data-reveal>{c.bioMore}</p>
+            <p className="about-languages" data-reveal>
+              {c.languages}
+            </p>
+            <PageLink to="#approach">{c.approach}</PageLink>
             <div id="approach" tabIndex={-1} className="fragment-panel">
               <h3>{c.approach}</h3>
               <p>{c.approachText}</p>
@@ -522,6 +568,7 @@ async function Home({ locale }: Props) {
           </div>
         </div>
       </section>
+      <Experience locale={locale} />
       <Values locale={locale} />
       <section id="numbers" className="numbers" aria-label={c.numbers}>
         <dl className="wrap metric-list">
@@ -579,13 +626,19 @@ async function Home({ locale }: Props) {
   );
 }
 
-export function PracticePage({ locale }: Props) {
+export async function PracticePage({ locale }: Props) {
+  const site = await getSiteContent();
+  const hasCases = site.cases.length > 0;
   const practitioner = {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: practice.name[locale],
+    name: practice.person[locale],
+    honorificPrefix: locale === "en" ? "PT" : undefined,
     jobTitle: practice.specialty[locale],
     telephone: practice.phone,
+    address: { "@type": "PostalAddress", addressLocality: locale === "en" ? "Tripoli" : "طرابلس", addressCountry: "LB" },
+    alumniOf: { "@type": "CollegeOrUniversity", name: "Antonine University" },
+    knowsLanguage: ["ar", "en", "fr"],
     url: practice.siteUrl && new URL(href(locale), practice.siteUrl).href,
   };
   return (
@@ -593,11 +646,11 @@ export function PracticePage({ locale }: Props) {
       <a className="skip-link" href="#main">
         {content[locale].skip}
       </a>
-      <Header locale={locale} />
+      <Header locale={locale} hasCases={hasCases} />
       <MotionMain>
-        <Home locale={locale} />
+        <Home locale={locale} site={site} />
       </MotionMain>
-      <Footer locale={locale} />
+      <Footer locale={locale} hasCases={hasCases} />
       <FloatingWhatsApp locale={locale} />
       <script
         type="application/ld+json"

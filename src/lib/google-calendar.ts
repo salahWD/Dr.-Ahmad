@@ -14,7 +14,7 @@ import {
 } from "./schedule";
 
 /**
- * Google Calendar through a service account: Dr. Ahmad shares his calendar with
+ * Google Calendar through a service account: Ahmad shares his calendar with
  * the service account's address ("Make changes to events"), and the server signs
  * its own short-lived tokens. No browser sign-in, no refresh token to expire.
  */
@@ -154,7 +154,7 @@ function toLocalPieces(startIso: string, endIso: string): BusyBooking[] {
 
 /**
  * Busy times in the calendar for `days` days from `fromDate` (clinic dates),
- * including events Dr. Ahmad adds himself. Cached for a minute unless `fresh`.
+ * including events Ahmad adds himself. Cached for a minute unless `fresh`.
  */
 export async function getCalendarBusy(fromDate: string, days: number, { fresh = false } = {}): Promise<BusyBooking[]> {
   const setup = calendarSetup();

@@ -39,7 +39,7 @@ export async function getSettings(db?: Db): Promise<BookingSettings> {
 
 /**
  * Free times per working day, computed from hours, closed dates, live bookings
- * and busy times in Dr. Ahmad's Google Calendar (when connected).
+ * and busy times in Ahmad's Google Calendar (when connected).
  */
 export async function getOpenDays(
   db?: Db,

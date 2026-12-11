@@ -1,4 +1,4 @@
-# Dr. Ahmad Bakhach Physiotherapy
+# PT. Ahmad Bakhach — Physiotherapy
 
 A bilingual landing page (Arabic at `/`, English at `/en/`) with online booking and a password-protected clinic dashboard at `/admin/`. It runs as a Next.js (App Router) Node.js server with a SQLite database.
 
@@ -21,7 +21,7 @@ The database (`data/clinic.db`) is created, migrated and filled with the site's 
 
 ## Google Calendar
 
-Connecting Dr. Ahmad's Google Calendar is optional; bookings work without it. Once it's connected:
+Connecting Ahmad's Google Calendar is optional; bookings work without it. Once it's connected:
 
 - Each booking request is added to his calendar right away as a **tentative** (yellow) event, "⏳ طلب حجز: name", with phone, service, note and a link to the dashboard.
 - Approving it makes the event **confirmed** (green, "جلسة: name"). Declining, cancelling or deleting it removes the event, and restoring it to pending adds it back.
@@ -32,7 +32,7 @@ The connection uses a Google service account, so nobody signs in through a brows
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Google Calendar API**.
 2. Under *IAM & Admin → Service accounts*, create a service account. Under *Keys → Add key → JSON*, download its key file and keep it private.
-3. In Google Calendar, open Dr. Ahmad's calendar → *Settings and sharing* → *Share with specific people*. Add the service account's email (`…@….iam.gserviceaccount.com`) with **Make changes to events**.
+3. In Google Calendar, open Ahmad's calendar → *Settings and sharing* → *Share with specific people*. Add the service account's email (`…@….iam.gserviceaccount.com`) with **Make changes to events**.
 4. On the server, set `GOOGLE_CALENDAR_ID` (in *Integrate calendar*; for his main calendar it's his Gmail address) and either `GOOGLE_SERVICE_ACCOUNT_FILE` (path to the key file) or `GOOGLE_SERVICE_ACCOUNT_JSON` (its contents). Then restart.
 5. Under **Dashboard → Availability → Google Calendar**, press **Test connection**.
 
@@ -71,8 +71,9 @@ Everything respects `prefers-reduced-motion`: with it on, nothing moves and all 
 
 ## Content and contact
 
-- UI text, values, FAQs, figures and related concerns: `src/lib/content.ts`. Articles, services, testimonials and cases live in the database and are edited in the dashboard; `content.ts` only seeds them on first run.
-- The clinic number is **76 937 274**. WhatsApp links go to **+961 76 937 274**. `PRACTICE_PHONE` and `PRACTICE_WHATSAPP` override them.
+- UI text, qualifications, experience, values, FAQs, figures and related concerns: `src/lib/content.ts`, taken from Ahmad's CV. Articles, services, testimonials and cases live in the database and are edited in the dashboard. `content.ts` seeds articles and services on first run; testimonials and cases start empty, and their sections appear once a real one is published.
+- `upgradeContent` in `src/db/seed.ts` updates an existing database once per content version. It only rewrites rows that still hold the original seeded text, so dashboard edits are kept.
+- The clinic number is **76 494 836**. WhatsApp links go to **+961 76 494 836**. `PRACTICE_PHONE` and `PRACTICE_WHATSAPP` override them.
 - `SITE_URL` sets canonical URLs. The demo stays `noindex` until `SITE_INDEXABLE=true`. `/admin/` is excluded in `robots.txt` and sends `noindex`.
 
 ## Deployment
@@ -94,4 +95,4 @@ The schema is in `src/db/schema.ts`. After changing it, run `npm run db:generate
 
 ## Design and demo material
 
-The palette is in `src/app/theme.css` (site) and `src/app/(admin)/admin/admin.css` (dashboard). English uses DM Sans and Arabic uses Noto Sans Arabic, both self-hosted. Photography is in `public/images/`; the portraits depict a fictional clinician. Replace the demo portraits, institution wordmarks, illustrative testimonials and cases with approved material, and add the clinic's confirmed cancellation terms and licensing details.
+The palette is in `src/app/theme.css` (site) and `src/app/(admin)/admin/admin.css` (dashboard). English uses DM Sans and Arabic uses Noto Sans Arabic, both self-hosted. Photography is in `public/images/`; the portraits still depict a fictional clinician, and the footer says the photos are illustrative. Replace them with photos of Ahmad, add real testimonials and cases (with written consent) in the dashboard, and add the clinic's confirmed cancellation terms.

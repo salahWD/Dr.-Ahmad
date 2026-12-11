@@ -83,11 +83,11 @@ const en = {
   slotTaken: "That time overlaps another live booking.",
   invalidBooking: "Check the date, time, name and phone number.",
   waApproved: (name: string, when: string) =>
-    `Hello ${name}, your physiotherapy session on ${when} is confirmed. See you then. – Dr. Ahmad Bakhach`,
+    `Hello ${name}, your physiotherapy session on ${when} is confirmed. See you then. – PT. Ahmad Bakhach`,
   waRejected: (name: string, when: string) =>
-    `Hello ${name}, unfortunately the time you requested (${when}) isn’t available. Reply to this message and we’ll find another time. – Dr. Ahmad Bakhach`,
+    `Hello ${name}, unfortunately the time you requested (${when}) isn’t available. Reply to this message and we’ll find another time. – PT. Ahmad Bakhach`,
   waPending: (name: string, when: string) =>
-    `Hello ${name}, we received your booking request for ${when}. – Dr. Ahmad Bakhach`,
+    `Hello ${name}, we received your booking request for ${when}. – PT. Ahmad Bakhach`,
   // availability
   weeklyHours: "Weekly hours",
   weeklyHoursLead: "Patients can book any free time inside these hours. Add several ranges for a break, e.g. 09:00–13:00 and 15:00–18:00.",
@@ -127,7 +127,7 @@ const en = {
   // Google Calendar
   googleCalendar: "Google Calendar",
   calendarLead:
-    "Each booking request is added to Dr. Ahmad’s calendar as a tentative event, confirmed when you approve it and removed when you decline or cancel it. Anything marked busy in the calendar, including events he adds himself, is no longer offered on the website.",
+    "Each booking request is added to Ahmad’s calendar as a tentative event, confirmed when you approve it and removed when you decline or cancel it. Anything marked busy in the calendar, including events he adds himself, is no longer offered on the website.",
   calendarConnected: "Set up for calendar",
   calendarServiceAccount: "Service account",
   calendarNotSetUp: "Not connected. Bookings work without it; follow these steps to connect:",
@@ -135,7 +135,7 @@ const en = {
   calendarSteps: [
     "In Google Cloud Console, create a project and enable the Google Calendar API.",
     "Create a service account, then add a JSON key and download it.",
-    "In Google Calendar, open Dr. Ahmad’s calendar settings → Share with specific people, add the service account’s email and choose “Make changes to events”.",
+    "In Google Calendar, open Ahmad’s calendar settings → Share with specific people, add the service account’s email and choose “Make changes to events”.",
     "On the server, set GOOGLE_CALENDAR_ID (the calendar’s ID, usually his Gmail address) and GOOGLE_SERVICE_ACCOUNT_FILE (path to the JSON key) or GOOGLE_SERVICE_ACCOUNT_JSON, then restart.",
   ],
   testConnection: "Test connection",
@@ -234,10 +234,10 @@ const ar: Dict = {
   slotTaken: "هذا الوقت يتداخل مع حجز قائم.",
   invalidBooking: "تحقّق من التاريخ والوقت والاسم ورقم الهاتف.",
   waApproved: (name, when) =>
-    `مرحباً ${name}، تم تأكيد جلسة العلاج الفيزيائي يوم ${when}. نراك قريباً. – د. أحمد بخاش`,
+    `مرحباً ${name}، تم تأكيد جلسة العلاج الفيزيائي يوم ${when}. نراك قريباً. – المعالج الفيزيائي أحمد بخاش`,
   waRejected: (name, when) =>
-    `مرحباً ${name}، للأسف الوقت الذي طلبته (${when}) غير متاح. ردّ على هذه الرسالة لنجد وقتاً آخر. – د. أحمد بخاش`,
-  waPending: (name, when) => `مرحباً ${name}، وصلنا طلب حجزك ليوم ${when}. – د. أحمد بخاش`,
+    `مرحباً ${name}، للأسف الوقت الذي طلبته (${when}) غير متاح. ردّ على هذه الرسالة لنجد وقتاً آخر. – المعالج الفيزيائي أحمد بخاش`,
+  waPending: (name, when) => `مرحباً ${name}، وصلنا طلب حجزك ليوم ${when}. – المعالج الفيزيائي أحمد بخاش`,
   weeklyHours: "أوقات العمل الأسبوعية",
   weeklyHoursLead: "يمكن للمرضى حجز أي وقت متاح ضمن هذه الأوقات. أضف أكثر من فترة لوقت الاستراحة، مثل ٠٩:٠٠–١٣:٠٠ و١٥:٠٠–١٨:٠٠.",
   open: "مفتوح",
@@ -274,7 +274,7 @@ const ar: Dict = {
   consentHint: "لا تنشر تفاصيل أي مريض إلا بموافقته الخطية. لا تذكر الأسماء أو ما يدلّ على هويته.",
   googleCalendar: "تقويم Google",
   calendarLead:
-    "يُضاف كل طلب حجز إلى تقويم د. أحمد كموعد مبدئي، ويتأكّد عند موافقتك ويُحذف عند الرفض أو الإلغاء. وأي وقت مشغول في التقويم، بما في ذلك المواعيد التي يضيفها بنفسه، لا يُعرض للحجز في الموقع.",
+    "يُضاف كل طلب حجز إلى تقويم أحمد كموعد مبدئي، ويتأكّد عند موافقتك ويُحذف عند الرفض أو الإلغاء. وأي وقت مشغول في التقويم، بما في ذلك المواعيد التي يضيفها بنفسه، لا يُعرض للحجز في الموقع.",
   calendarConnected: "التقويم المرتبط",
   calendarServiceAccount: "حساب الخدمة",
   calendarNotSetUp: "غير مرتبط. يعمل الحجز من دونه، ولربطه اتّبع الخطوات التالية:",
@@ -282,7 +282,7 @@ const ar: Dict = {
   calendarSteps: [
     "في Google Cloud Console، أنشئ مشروعاً وفعّل Google Calendar API.",
     "أنشئ حساب خدمة (Service account)، ثم أضف مفتاح JSON ونزّله.",
-    "في تقويم Google، افتح إعدادات تقويم د. أحمد ← المشاركة مع أشخاص محدّدين، وأضف بريد حساب الخدمة واختر «إجراء تغييرات على الأحداث».",
+    "في تقويم Google، افتح إعدادات تقويم أحمد ← المشاركة مع أشخاص محدّدين، وأضف بريد حساب الخدمة واختر «إجراء تغييرات على الأحداث».",
     "على الخادم، عيّن GOOGLE_CALENDAR_ID (معرّف التقويم، غالباً بريد Gmail الخاص به) وGOOGLE_SERVICE_ACCOUNT_FILE (مسار مفتاح JSON) أو GOOGLE_SERVICE_ACCOUNT_JSON، ثم أعد تشغيل الموقع.",
   ],
   testConnection: "اختبار الاتصال",

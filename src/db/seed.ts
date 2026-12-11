@@ -1,76 +1,11 @@
-import { count } from "drizzle-orm";
+import { and, count, eq, or, sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
-import { articles as articleSeed, content, treatments } from "@/lib/content";
+import { articles as articleSeed, treatments } from "@/lib/content";
 import * as schema from "./schema";
 
-const serviceIcons = ["activity", "syringe", "droplet", "dumbbell"];
-
-const caseSeed: (typeof schema.cases.$inferInsert)[] = [
-  {
-    image: "photo:movement-assessment",
-    conditionAr: "التأهيل الرياضي",
-    conditionEn: "Sports rehabilitation",
-    titleAr: "العودة إلى كرة القدم بعد التواء الكاحل",
-    titleEn: "Back to weekend football after an ankle sprain",
-    summaryAr:
-      "لاعب هاوٍ تكرّر التواء كاحله وأراد العودة إلى المباريات من دون تردّد.",
-    summaryEn:
-      "A recreational player with repeated ankle sprains wanted to play again without hesitating.",
-    treatmentAr:
-      "تمارين توازن وتقوية متدرّجة، ثم عودة تدريجية إلى الجري وتغيير الاتجاه، مع برنامج تمارين منزلي.",
-    treatmentEn:
-      "Progressive balance and strength work, a staged return to running and changing direction, and a home exercise plan.",
-    outcomeAr:
-      "عاد إلى مباريات نهاية الأسبوع وفق خطة متدرّجة، ويتابع روتيناً منزلياً للمحافظة على قوّته.",
-    outcomeEn:
-      "Returned to weekend matches through a staged plan, with a home routine to keep his strength up.",
-    sessions: 8,
-    illustrative: true,
-    sortOrder: 1,
-  },
-  {
-    image: "photo:demo-entrance",
-    conditionAr: "التأهيل بعد الجراحة · رعاية منزلية",
-    conditionEn: "Post-surgery rehabilitation · Home care",
-    titleAr: "استعادة المشي بعد جراحة الركبة في المنزل",
-    titleEn: "Walking again after knee surgery, at home",
-    summaryAr:
-      "بعد عملية استبدال مفصل الركبة، احتاج المريض إلى جلسات في المنزل تراعي تعليمات الجرّاح.",
-    summaryEn:
-      "After a knee replacement, the patient needed home sessions that followed the surgeon’s instructions.",
-    treatmentAr:
-      "زيارات منزلية لتحسين مدى الحركة والتدرّب على المشي وصعود الدرج، بالتنسيق مع تعليمات الجرّاح.",
-    treatmentEn:
-      "Home visits for range of motion, walking practice and stairs, coordinated with the surgeon’s instructions.",
-    outcomeAr: "عاد إلى المشي في الحيّ ويصعد الدرج في منزله بثقة أكبر.",
-    outcomeEn:
-      "Walking around the neighbourhood again and managing the stairs at home with more confidence.",
-    sessions: 12,
-    illustrative: true,
-    sortOrder: 2,
-  },
-  {
-    image: "photo:first-visit",
-    conditionAr: "آلام الظهر والرقبة",
-    conditionEn: "Back and neck pain",
-    titleAr: "تيبّس الرقبة خلال ساعات العمل المكتبي",
-    titleEn: "Neck stiffness through long desk days",
-    summaryAr: "موظّفة مكتبية يزداد تيبّس رقبتها مع ساعات العمل الطويلة.",
-    summaryEn:
-      "An office worker whose neck stiffness built up through long workdays.",
-    treatmentAr:
-      "تقييم وضعية الجلوس ومكان العمل، وتمارين حركة، وخطة استراحات قصيرة خلال اليوم.",
-    treatmentEn:
-      "A review of her desk setup, mobility exercises and a plan for short movement breaks.",
-    outcomeAr: "نوبات انزعاج أقل خلال يوم العمل، وروتين واضح للتعامل معها.",
-    outcomeEn:
-      "Fewer flare-ups during the workday and a clear routine for handling them.",
-    sessions: 5,
-    illustrative: true,
-    sortOrder: 3,
-  },
-];
+// Testimonials and patient cases are not seeded: only real ones, added in the
+// dashboard, belong on the site.
 
 /** Default week: Monday–Friday 09:00–13:00 and 15:00–18:00, Saturday 09:00–13:00. */
 const weekSeed = [1, 2, 3, 4, 5]
@@ -103,7 +38,7 @@ export async function seed(db: LibSQLDatabase<typeof schema>) {
   if (await isEmpty(db, schema.services)) {
     await db.insert(schema.services).values(
       treatments.map((t, i) => ({
-        icon: serviceIcons[i] ?? "activity",
+        icon: t.icon,
         titleAr: t.ar[0],
         titleEn: t.en[0],
         summaryAr: t.ar[1],
@@ -133,23 +68,6 @@ export async function seed(db: LibSQLDatabase<typeof schema>) {
     );
   }
 
-  if (await isEmpty(db, schema.testimonials)) {
-    await db.insert(schema.testimonials).values(
-      content.ar.quotes.map(([quoteAr, subjectAr], i) => ({
-        quoteAr,
-        subjectAr,
-        quoteEn: content.en.quotes[i]?.[0] ?? "",
-        subjectEn: content.en.quotes[i]?.[1] ?? "",
-        illustrative: true,
-        sortOrder: i + 1,
-      })),
-    );
-  }
-
-  if (await isEmpty(db, schema.cases)) {
-    await db.insert(schema.cases).values(caseSeed);
-  }
-
   if (await isEmpty(db, schema.weeklyHours)) {
     await db.insert(schema.weeklyHours).values(weekSeed);
   }
@@ -160,4 +78,122 @@ export async function seed(db: LibSQLDatabase<typeof schema>) {
       Object.entries(defaultSettings).map(([key, value]) => ({ key, value })),
     )
     .onConflictDoNothing();
+}
+
+const CONTENT_VERSION_KEY = "contentVersion";
+const CONTENT_VERSION = "2";
+
+/**
+ * Services exactly as first seeded. A row that still matches is replaced with the
+ * current text from content.ts; a row edited in the dashboard is left alone.
+ */
+const firstServices: Record<string, { titleEn: string; summaryEn: string; titleAr: string; summaryAr: string }> = {
+  physiotherapy: {
+    titleEn: "Physiotherapy session",
+    summaryEn: "A one-to-one visit to discuss pain, assess movement and plan the next steps.",
+    titleAr: "جلسة علاج فيزيائي",
+    summaryAr: "جلسة فردية لمناقشة الألم وتقييم الحركة والاتفاق على الخطوة التالية.",
+  },
+  "dry-needling": {
+    titleEn: "Dry needling",
+    summaryEn: "Discuss dry needling with Dr. Ahmad and whether it fits your care plan.",
+    titleAr: "العلاج بالإبر الجافة",
+    summaryAr: "ناقش مع د. أحمد العلاج بالإبر الجافة ومدى ملاءمته لخطة رعايتك.",
+  },
+  hijama: {
+    titleEn: "Hijama",
+    summaryEn: "Ask about wet cupping, what a visit involves and what to consider beforehand.",
+    titleAr: "الحجامة",
+    summaryAr: "تعرّف إلى الحجامة الرطبة وما تتضمنه الزيارة وما ينبغي مناقشته قبلها.",
+  },
+  "sports-injury-rehabilitation": {
+    titleEn: "Rehabilitation sessions",
+    summaryEn: "Work toward the everyday movements or sporting activities that matter to you.",
+    titleAr: "جلسات إعادة التأهيل",
+    summaryAr: "اعمل على استعادة الحركات اليومية أو الأنشطة الرياضية التي تهمّك.",
+  },
+};
+
+/** Services added in version 2, inserted unless a service with the same title exists. */
+const addedServices = ["fracture-surgery-rehabilitation", "neurological-rehabilitation"];
+
+/** Text columns, without the _ar/_en suffix, where "Dr. Ahmad" becomes "Ahmad". */
+const honorificColumns: Record<string, string[]> = {
+  services: ["title", "summary"],
+  articles: ["category", "title", "intro", "body"],
+  cases: ["condition", "title", "summary", "treatment", "outcome"],
+};
+
+/**
+ * Brings a database seeded with earlier content up to date: real services, no
+ * "Dr." title, and the illustrative testimonials and cases taken off the site.
+ * Runs once per content version.
+ */
+export async function upgradeContent(db: LibSQLDatabase<typeof schema>) {
+  const [current] = await db
+    .select()
+    .from(schema.settings)
+    .where(eq(schema.settings.key, CONTENT_VERSION_KEY));
+  if (current?.value === CONTENT_VERSION) return;
+
+  const s = schema.services;
+  for (const [i, t] of treatments.entries()) {
+    const next = {
+      icon: t.icon,
+      titleEn: t.en[0],
+      summaryEn: t.en[1],
+      titleAr: t.ar[0],
+      summaryAr: t.ar[1],
+      sortOrder: i + 1,
+    };
+    const first = firstServices[t.slug];
+    if (first) {
+      await db
+        .update(s)
+        .set({ ...next, updatedAt: new Date() })
+        .where(
+          and(
+            eq(s.titleEn, first.titleEn),
+            eq(s.summaryEn, first.summaryEn),
+            eq(s.titleAr, first.titleAr),
+            eq(s.summaryAr, first.summaryAr),
+          ),
+        );
+    } else if (addedServices.includes(t.slug)) {
+      const [existing] = await db
+        .select({ id: s.id })
+        .from(s)
+        .where(or(eq(s.titleEn, next.titleEn), eq(s.titleAr, next.titleAr)))
+        .limit(1);
+      if (!existing) await db.insert(s).values(next);
+    }
+  }
+
+  for (const [table, columns] of Object.entries(honorificColumns)) {
+    for (const column of columns) {
+      for (const [suffix, from, to] of [
+        ["en", "Dr. Ahmad", "Ahmad"],
+        ["ar", "د. أحمد", "المعالج أحمد"],
+      ]) {
+        const col = sql.raw(`${column}_${suffix}`);
+        await db.run(
+          sql`UPDATE ${sql.raw(table)} SET ${col} = replace(${col}, ${from}, ${to}) WHERE instr(${col}, ${from}) > 0`,
+        );
+      }
+    }
+  }
+
+  await db
+    .update(schema.testimonials)
+    .set({ published: false })
+    .where(eq(schema.testimonials.illustrative, true));
+  await db
+    .update(schema.cases)
+    .set({ published: false })
+    .where(eq(schema.cases.illustrative, true));
+
+  await db
+    .insert(schema.settings)
+    .values({ key: CONTENT_VERSION_KEY, value: CONTENT_VERSION })
+    .onConflictDoUpdate({ target: schema.settings.key, set: { value: CONTENT_VERSION } });
 }

@@ -5,7 +5,7 @@ import { createClient, type Client } from "@libsql/client";
 import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
 import { migrate } from "drizzle-orm/libsql/migrator";
 import * as schema from "./schema";
-import { seed } from "./seed";
+import { seed, upgradeContent } from "./seed";
 
 export type Db = LibSQLDatabase<typeof schema>;
 
@@ -35,6 +35,7 @@ async function open(): Promise<Db> {
   });
   await client.execute("PRAGMA foreign_keys = ON");
   await seed(db);
+  await upgradeContent(db);
   return db;
 }
 
